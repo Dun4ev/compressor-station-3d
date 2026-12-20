@@ -1,3 +1,5 @@
+import {processViews} from './process.js'
+import {machinery} from './sound.js'
 import {tutorial} from './tutorial.js'
 import {createStageFlow} from './stage-flow.js'
 import * as T from 'three'
@@ -121,7 +123,37 @@ const views=[
 ]
 const btns=[...document.querySelectorAll('#views button')]
 let mode=-1,t=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,film=false,elapsed=0,move,cut=0,night=true,level=1,prev=performance.now()
-const stageFlow=createStageFlow(scene)
+const stageFlow=createStageFlow(scene),processFlow=processViews(scene,vec),audio=machinery()
+const gasRotor=pivot('GasRotor',[0,0,2.2])
+const electricParts=root.children.filter(o=>o.name==='Electric'||o.name.startsWith('MotorTag'))
+const filterParts=root.children.filter(o=>o.name==='FilterShell'||o.name.startsWith('FilterTag'))
+const query=new URLSearchParams(location.search)
+let gas=query.get('drive')==='gas',opened=true
+const section=()=>mode===1||(mode===2&&gas)
+const poses={filter:[[-9.45,-9,4.85],[-11,1.94,4.33]],gas:[[-4.74,-7.4,3.29],[-3.8,0,2.48]]}
+function pose(i){
+ if(opened&&i===1)return poses.filter
+ if(opened&&i===2&&gas)return poses.gas
+ return views[i]
+}
+function syncParts(){
+ const filterOpen=mode===1&&opened,gasOpen=mode===2&&gas&&opened
+ electricParts.forEach(o=>o.visible=!gas)
+ filterParts.forEach(o=>o.visible=!filterOpen)
+ get('GasFixed').visible=gasRotor.visible=gas;get('GasShell').visible=gas&&!gasOpen
+ gasRotor.rotation.x=rotor.rotation.x
+ processFlow(gasOpen,filterOpen,streamOn,t)
+ audio.mix(gas,mode,run)
+}
+document.addEventListener('visibilitychange',()=>audio.mix(gas,mode,run))
+$('#sound').onclick=async()=>{await audio.toggle();audio.mix(gas,mode,run);lesson.update()}
+function selectDrive(value){
+ gas=value;opened=true;streamOn=true;go(2)
+}
+$('#electric').onclick=()=>selectDrive(false)
+$('#gas').onclick=()=>selectDrive(true)
+$('#casing').onclick=()=>{opened=!opened;go(mode)}
+
 let streamOn=true,slow=false,lesson
 function info(i){
  if(mode===i)return
@@ -131,7 +163,7 @@ function go(i,instant=false){
  stop()
  if(mode===i)lesson.show(i)
  else info(i)
- move={a:camera.position.clone(),b:controls.target.clone(),p:vec(views[i][0]),q:vec(views[i][1]),u:instant?1:0}
+ move={a:camera.position.clone(),b:controls.target.clone(),p:vec(pose(i)[0]),q:vec(pose(i)[1]),u:instant?1:0}
 }
 function stop(){move=null;film=false;lesson.update();$('#bar').style.width='0'}
 controls.addEventListener('start',stop)
@@ -149,11 +181,19 @@ function fly(s){
  let i=0;while(i<shots.length-2&&s>=shots[i+1][0])i++
  const u=(i+(s-shots[i][0])/(shots[i+1][0]-shots[i][0]))/(shots.length-1)
  track[0].getPoint(u,camera.position);track[1].getPoint(u,controls.target)
- info(s>=19&&s<29?3:s>=42?5:shots[i][3])
+ if(s>=5&&s<14){
+  const w=T.MathUtils.smoothstep(s,5,8)*(1-T.MathUtils.smoothstep(s,11,14))
+  camera.position.lerp(vec(poses.filter[0]),w);controls.target.lerp(vec(poses.filter[1]),w)
+ }
+ if(gas&&s>=11&&s<20){
+  const w=T.MathUtils.smoothstep(s,11,15)*(1-T.MathUtils.smoothstep(s,17,20))
+  camera.position.lerp(vec(poses.gas[0]),w);controls.target.lerp(vec(poses.gas[1]),w)
+ }
+ info(s>=6&&s<12?1:s>=12&&s<19?2:s>=19&&s<29?3:s>=42?5:shots[i][3])
  $('#bar').style.width=(s*2)+'%'
 }
-function setRun(v){run=v;lesson.update()}
-$('#film').onclick=()=>{if(film)return stop();move=null;film=true;elapsed=0;streamOn=true;info(0);setRun(true)}
+function setRun(v){run=v;audio.mix(gas,mode,run);lesson.update()}
+$('#film').onclick=()=>{if(film)return stop();move=null;film=true;elapsed=0;opened=true;streamOn=true;info(0);setRun(true)}
 $('#time').onclick=()=>setRun(!run)
 $('#light').onclick=()=>{night=!night;lesson.update()}
 $('#slow').onclick=()=>{slow=!slow;lesson.update()}
@@ -165,12 +205,12 @@ onresize=()=>{
  camera.fov=Math.min(92,2*Math.atan(Math.max(.325,.55/a))*180/Math.PI)
  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,2304/w));renderer.setSize(w,h)
 }
-lesson=tutorial(go,onresize,{get run(){return run},get film(){return film},get night(){return night},get stream(){return streamOn},get slow(){return slow},stop})
+lesson=tutorial(go,onresize,{get gas(){return gas},get open(){return opened},get audio(){return audio.enabled},get run(){return run},get film(){return film},get night(){return night},get stream(){return streamOn},get slow(){return slow},stop})
 const firstStep=Number(new URLSearchParams(location.search).get('step'))
-onresize();go(Number.isInteger(firstStep)&&firstStep>=1&&firstStep<=6?firstStep-1:0,true)
+onresize();go(Number.isInteger(firstStep)&&firstStep>=1&&firstStep<=6?firstStep-1:gas?2:0,true)
 function render(now){
- const dt=Math.min(.13,(now-prev)*.001);prev=now
- if(run)t+=dt*(mode===3 && slow ? .27 : 1)
+ const dt=Math.max(0,Math.min(.13,(now-prev)*.001));prev=Math.max(prev,now)
+ if(run)t+=dt*((mode===3||section()) && slow ? .27 : 1)
  if(film){if(run)elapsed+=dt;fly(Math.min(50,elapsed));if(elapsed>=50)stop()}
  if(move){
   move.u=Math.min(1,move.u+dt*.68)
@@ -193,7 +233,7 @@ function render(now){
  renderer.toneMappingExposure=(.94+.22*level)*(mode===5 ? .45 : 1)
  rotor.rotation.x=-t*1.3;fans.forEach(g=>g.rotation.y=-t*2.3)
  stageFlow(mode===3&&streamOn&&cut>.96,t)
- if(flow.visible)drawFlow(t)
+ syncParts();if(flow.visible)drawFlow(t)
  renderer.render(scene,camera)
  requestAnimationFrame(render)
 }

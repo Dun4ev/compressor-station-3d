@@ -30,3 +30,13 @@ The build writes Station.html. Copy it to index.html for GitHub Pages. Set lang 
 ## Further reading / Материалы
 
 [TC Energy · Natural gas compressor stations](https://www.tcenergy.com/siteassets/pdfs/discover-energy/tce-natural-gas-compressor-stations.pdf#page=2) · [Compressed Air and Gas Institute · Centrifugal compressors](https://www.cagi.org/assets/documents/pdfs/handbook/CAGI_ElectHB_ch7.pdf#page=176)
+
+## Drive options and sections / Варианты привода и разрезы
+
+[Gas turbine](https://dun4ev.com/compressor-station-3d/?lang=en&drive=gas&step=3) · [Газовая турбина](https://dun4ev.com/compressor-station-3d/?lang=ru&drive=gas&step=3) · [Фильтры](https://dun4ev.com/compressor-station-3d/?lang=ru&step=2)
+
+Choose a drive above the scene. Filters and the gas turbine open in section. Use Show casing for the exterior. Compressor shows the separate pipeline machine. The single-shaft turbine is illustrative. Its combustion products leave through the exhaust, separate from the pipeline gas. Sound starts muted. sound.js synthesizes the machinery locally using Web Audio. No external audio service or recording is required.
+
+Выберите привод над сценой. В разделах «Очистка» и «Привод» для газовой турбины можно открыть и закрыть корпус. Вкладка «Компрессор» показывает отдельный нагнетатель магистрального газа. Условные траектории и индикацию горения задает process.js, пояснения на двух языках находятся в variants.js. Звук синтезируется в браузере, при открытии отключен.
+
+[US Department of Energy · Gas turbine components](https://www.energy.gov/hgeo/how-gas-turbine-power-plants-work)

@@ -55,11 +55,23 @@ main{position:absolute;inset:0;display:grid;place-content:center;background:#071
 }
 @media(max-width:430px){#brand small{display:none}#views button{padding:7px 4px;font-size:11px}}
 @media(max-height:540px) and (max-width:830px){aside{width:42%;top:94px;height:auto}#stage{right:42%;bottom:0}#tools button{padding:4px}#code{display:none}}
+#strip{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:5px;pointer-events:none}
+#strip>*{pointer-events:auto}#speedbox{position:static}#note{top:69px}
+#strip button{font-size:13px;padding:8px 10px}
+#key{position:absolute;bottom:77px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;font-size:12px;pointer-events:none}
+#key i{display:inline-block;margin:0 5px 0 10px;width:8px;height:8px;border-radius:50%}
+#sound[aria-pressed=true]{color:var(--gold);background:#ffb75119}
+@media(max-width:1210px){#brand small{display:none}#strip button{font-size:12px;padding:7px}#viewtitle{font-size:14px}}
+@media(max-width:970px){header{padding-inline:7px}#strip{justify-content:center}#strip button{padding:6px;font-size:11px}}
+@media(max-width:830px){#strip{top:4px;left:4px;right:4px;gap:3px}#strip .glass{padding:2px}#strip button{font-size:11px;padding:5px 6px}#key{bottom:50px;font-size:10px;padding:4px 6px}#brand small{display:none}#note{top:43px}}
+@media(max-height:690px) and (max-width:830px){#key{display:none}}
+@media(max-width:410px){#views{gap:1px}#views button{padding:7px 3px;font-size:10.5px}}
+@media(max-width:960px) and (min-width:831px){#views{gap:1px}#views button{padding:7px 5px;font-size:12px}header .row button{font-size:12px;padding:7px}}
 </style>
 <header><div id="brand"><b>КС-01</b><small></small></div>
 <nav id="views"><button></button><button></button><button></button><button></button><button></button><button></button></nav>
-<div class="row"><button id="study"></button><button id="lang">EN</button></div></header>
+<div class="row"><button id="sound"></button><button id="study"></button><button id="lang">EN</button></div></header>
 <div id="stage"><main>Загрузка 3D · Loading 3D…</main>
-<div id="note" class="glass" hidden></div><div id="speedbox" class="glass" hidden><button id="show"></button><button id="slow"></button></div>
+<div id="note" class="glass" hidden></div><div id="strip"><div class="glass"><button id="electric"></button><button id="gas"></button></div><div id="speedbox" class="glass" hidden><button id="casing"></button><button id="show"></button><button id="slow"></button></div></div><div id="key" class="glass" hidden></div>
 <footer><div><div id="viewtitle"></div><div id="limits"></div></div><div id="tools"><button id="film"></button><button id="time"></button><button id="light"></button><button id="full">⛶</button></div></footer><div id="bar"></div></div>
 <aside><article><small id="step"></small><div id="steps"></div><small id="code"></small><h1 aria-live="polite"></h1><p id="body"></p><p id="hint"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p><div id="refs"><a href="https://www.tcenergy.com/siteassets/pdfs/discover-energy/tce-natural-gas-compressor-stations.pdf#page=2" target="_blank" rel="noreferrer">TC Energy ↗</a><a href="https://www.cagi.org/assets/documents/pdfs/handbook/CAGI_ElectHB_ch7.pdf#page=176" target="_blank" rel="noreferrer">CAGI ↗</a></div></article><div id="actions"><button id="back"></button><button id="next"></button></div></aside>
