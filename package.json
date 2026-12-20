@@ -1,0 +1,1 @@
+{"name":"ks-01","private":true,"scripts":{"build":"node build.mjs"},"dependencies":{"three":"0.186.1","esbuild":"0.28.2"}}

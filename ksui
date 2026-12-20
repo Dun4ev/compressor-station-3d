@@ -1,0 +1,65 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore a gas compressor station in 3D. Follow gas through four centrifugal compressor stages. Interactive lesson in English and Russian."><title>КС-01 | Компрессорная станция</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffb751;--muted:#b3c4d5;--panel:clamp(314px,26vw,405px)}
+body{margin:0;background:#09111c;color:#f7f9fc;font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+header,nav,.row,footer,#tools,#steps{display:flex;align-items:center;gap:5px}
+header{height:64px;padding:0 20px;border-bottom:1px solid #ffffff17;justify-content:space-between;background:#0c1622}
+#brand{display:flex;align-items:center;gap:12px}
+#brand b{border-left:4px solid var(--gold);padding-left:10px;font-size:18px;white-space:nowrap}
+small{font:600 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#stage{position:fixed;inset:64px var(--panel) 0 0;background:#0b1420}
+body.wide #stage{right:0;bottom:0}
+canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+button{color:inherit;cursor:pointer;background:none;border:0;border-radius:7px;padding:9px 12px;font:550 14px system-ui;white-space:nowrap}
+button:hover{background:#ffffff22}
+button:disabled{opacity:.38;cursor:default}
+button.on,#next{background:var(--gold);color:#131a23}
+button:focus-visible,a:focus-visible{outline:2px solid #60dfff;outline-offset:2px}
+nav,#tools,.glass{background:#0b1423df;border:1px solid #ffffff24;border-radius:11px;padding:4px}
+#lang{font-weight:700;color:var(--gold);border:1px solid #ffffff38}
+#study{border:1px solid #ffffff35}
+aside{position:fixed;right:0;top:64px;bottom:0;width:var(--panel);background:linear-gradient(#112134,#0b1521);border-left:1px solid #ffffff19;display:flex;flex-direction:column}
+article{padding:clamp(18px,2vw,32px);overflow:auto;flex:1}
+#steps{margin:14px 0 25px}#steps span{height:3px;border-radius:4px;background:#405268;flex:1}
+#steps .done{background:var(--gold)}#code,#step{color:var(--gold)}
+h1{font-size:clamp(23px,2vw,32px);line-height:1.12;letter-spacing:-.035em;font-weight:610;margin:10px 0 18px;text-wrap:balance}
+p{line-height:1.58;color:#e2ebf4;margin:0 0 20px}
+#hint{border-left:2px solid #55cfff;padding-left:14px;color:#b9cddf;font-size:14px}
+#actions{padding:16px 20px;display:flex;justify-content:space-between;gap:7px;border-top:1px solid #ffffff20}
+#next{flex:1}#answers button{border:1px solid #ffffff38;display:block;width:100%;margin:8px 0;text-align:left;white-space:normal}
+#answers .ok{border-color:#63edaf;color:#63edaf}#answers .bad{color:#ffc37b;border-color:#ffc37b}
+#feedback{font-size:14px}
+footer{position:absolute;bottom:0;width:100%;padding:72px 18px 18px;justify-content:space-between;pointer-events:none;background:linear-gradient(transparent,#030911df)}
+footer button,#tools{pointer-events:auto}
+#viewtitle{font-size:17px;font-weight:600}#limits{color:#b5c3d4;font-size:12px;margin-top:4px}
+#note,#speedbox{position:absolute;left:14px;top:14px;padding:10px 15px;font-size:13px;line-height:1.9}
+#speedbox{padding:3px}#speedbox button{font-size:13px}
+#note i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px}
+#bar{position:absolute;bottom:0;left:0;height:3px;background:var(--gold)}
+main{position:absolute;inset:0;display:grid;place-content:center;background:#071222;z-index:5;text-align:center;padding:20px}
+#refs{display:flex;gap:12px;font-size:12px;padding:6px 0 14px;color:var(--muted)}a{color:#accbe9}
+@media(max-width:1200px){#brand small{display:none}button{padding:9px 10px}#limits{max-width:220px}}
+@media(max-width:1020px){#viewtitle,#limits{display:none}footer{justify-content:center}#tools button{font-size:13px}#views button{padding:8px 7px;font-size:13px}}
+@media(max-width:830px){
+ header{height:94px;padding:6px 10px;flex-wrap:wrap;gap:2px}#views{order:3;width:100%;justify-content:space-between;overflow:auto;padding:2px}
+ #views button{font-size:12px;padding:7px 6px}#brand b{font-size:16px}#brand small{display:inline;font-size:9px;letter-spacing:.04em}
+ header button{font-size:12px;padding:6px 9px}
+ #stage{inset:94px 0 min(43dvh,370px)}
+ aside{top:auto;bottom:0;height:min(43dvh,370px);width:100%;border-top:1px solid #ffffff22}
+ article{padding:12px 18px}h1{font-size:21px;margin:4px 0 10px}p,#hint{font-size:14px;line-height:1.4;margin-bottom:10px}#steps{display:none}
+ #code{float:right;margin-top:4px}#actions{padding:7px 14px}#actions button{padding:8px}
+ footer{padding:26px 4px 6px}#tools button{padding:6px 10px}#note,#speedbox{left:6px;top:5px;font-size:10px;line-height:1.4;padding:4px 7px}
+ #speedbox button{padding:4px;font-size:11px}
+}
+@media(max-width:430px){#brand small{display:none}#views button{padding:7px 4px;font-size:11px}}
+@media(max-height:540px) and (max-width:830px){aside{width:42%;top:94px;height:auto}#stage{right:42%;bottom:0}#tools button{padding:4px}#code{display:none}}
+</style>
+<header><div id="brand"><b>КС-01</b><small></small></div>
+<nav id="views"><button></button><button></button><button></button><button></button><button></button><button></button></nav>
+<div class="row"><button id="study"></button><button id="lang">EN</button></div></header>
+<div id="stage"><main>Загрузка 3D · Loading 3D…</main>
+<div id="note" class="glass" hidden></div><div id="speedbox" class="glass" hidden><button id="show"></button><button id="slow"></button></div>
+<footer><div><div id="viewtitle"></div><div id="limits"></div></div><div id="tools"><button id="film"></button><button id="time"></button><button id="light"></button><button id="full">⛶</button></div></footer><div id="bar"></div></div>
+<aside><article><small id="step"></small><div id="steps"></div><small id="code"></small><h1 aria-live="polite"></h1><p id="body"></p><p id="hint"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p><div id="refs"><a href="https://www.tcenergy.com/siteassets/pdfs/discover-energy/tce-natural-gas-compressor-stations.pdf#page=2" target="_blank" rel="noreferrer">TC Energy ↗</a><a href="https://www.cagi.org/assets/documents/pdfs/handbook/CAGI_ElectHB_ch7.pdf#page=176" target="_blank" rel="noreferrer">CAGI ↗</a></div></article><div id="actions"><button id="back"></button><button id="next"></button></div></aside>
